@@ -1,4 +1,4 @@
-"""MOSS-Image-Base on an M5 Mac: the transformer on TensorFold's Metal runtime, the encoder and decoder in torch.
+"""MOSS-Image-Base on an M5 Mac: the transformer and decoder on TensorFold's Metal runtime, the encoder in torch.
 
   python3 -m mac setup                     torch, diffusers and transformers (pinned) in a venv under tf_cache
   python3 -m mac build                     the pinned engine's tf-moss-image, under tf_cache
@@ -72,12 +72,11 @@ def generate(s: Settings, args) -> int:
                  str(args.seed), "--steps", str(args.steps), "--device", s.device, *size))
         encoded = time.perf_counter()
         run([s.engine, s.model / "transformer", Path(tmp) / "case.safetensors", tmp])
-        denoised = time.perf_counter()
-        run(tool(s, "decode", s.model, Path(tmp) / "latents.f32", out, "--device", s.device, *size))
         done = time.perf_counter()
+        shutil.copyfile(Path(tmp) / "picture.png", out)
         timing = json.loads((Path(tmp) / "run.json").read_text())
     print(json.dumps({"image": str(out), "encode_s": round(encoded - mark, 1), "transformer_s": timing["denoise_s"],
-                      "denoise_process_s": round(denoised - encoded, 1), "decode_s": round(done - denoised, 1)}))
+                      "decode_s": timing["decode_s"], "engine_process_s": round(done - encoded, 1)}))
     return 0
 
 
@@ -91,11 +90,12 @@ def check(s: Settings, args) -> int:
              "--steps", str(args.steps), "--device", s.device, *size))
     with open(out / "engine.log", "w") as log:
         run([s.engine, s.model / "transformer", out / "case.safetensors", out], stderr=log)
-    run(tool(s, "decode", s.model, out / "latents.f32", out / "zig.png", "--device", s.device, *size))
-    pairs = [("ours_vs_torch_bf16", "reference.png", "zig.png")]
+    run(tool(s, "decode", s.model, out / "latents.f32", out / "torch_decoded.png", "--device", s.device, *size))
+    pairs = [("ours_vs_torch_bf16", "reference.png", "picture.png"),
+             ("decoder_vs_torch_decoder", "torch_decoded.png", "picture.png")]
     if args.exact:
         run(tool(s, "exact", s.model, out, "--steps", str(args.steps), "--device", s.device))
-        pairs += [("torch_bf16_vs_fp32", "exact.png", "reference.png"), ("ours_vs_fp32", "exact.png", "zig.png")]
+        pairs += [("torch_bf16_vs_fp32", "exact.png", "reference.png"), ("ours_vs_fp32", "exact.png", "picture.png")]
     summary = {}
     for key, a, b in pairs:
         got = subprocess.run([str(c) for c in tool(s, "compare", out / a, out / b)], check=True, capture_output=True,

@@ -12,7 +12,7 @@ model_dir = "~/models/MOSS-Image-Base"
 # TensorFold's Metal runtime with the moss_image family: a worktree of tensorfold_src at tensorfold_sha, built by
 # `python3 -m mac build` under tf_cache; `binary` names a built tf-moss-image instead
 tensorfold_src = "~/github/TensorFold"   # a clone holding tensorfold_sha (github.com/BobClawblaw/TensorFold)
-tensorfold_sha = "6aa59372087ae022c36d0a870ea594ca567376ac"            # branch moss-image
+tensorfold_sha = "0cd28a3d5d173b5ce8ec042ec7433e6c9ad43ef0"            # branch moss-image-decoder
 zig = "zig"                              # Zig 0.17.0
 zig_cpu = "native"
 binary = ""
