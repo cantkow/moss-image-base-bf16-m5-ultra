@@ -1,11 +1,18 @@
 # Copy to local.toml (git-ignored) and change what differs on this Mac.
 [model]
+checkpoint = "sft"                       # "base" or "sft"
 base_dir = "~/models/MOSS-Image-Base"
 sft_dir = "~/models/MOSS-Image-SFT"
 
 [engine]
-tensorfold_src = "~/github/TensorFold"   # a clone of github.com/ashhart/TensorFold holding tensorfold_sha
-zig = "~/tools/zig-0.17.0/zig"
+tensorfold_src = ""                      # optional local TensorFold clone; empty clones pinned fork repo
+zig = "zig"                              # path to Zig 0.17.0 if not on PATH
+
+[serve]
+host = "127.0.0.1"                       # set "0.0.0.0" for LAN access
+port = 8899
+lora_dir = ""                            # optional TF_LORA_DIR
+lora_cache_mib = 4096
 
 [local]
-python = "python3.12"
+python = "python3"
