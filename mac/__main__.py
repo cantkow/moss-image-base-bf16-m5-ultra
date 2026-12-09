@@ -101,6 +101,12 @@ def generate(s: Settings, args) -> int:
         str(args.seed),
         "--guidance",
         str(args.guidance),
+        "--sampler",
+        args.sampler,
+        "--teacache",
+        str(args.teacache),
+        "--cfg-stop",
+        str(args.cfg_stop),
     ]
     if args.negative:
         cmd += ["--negative", args.negative]
@@ -357,6 +363,9 @@ def main() -> int:
             p.add_argument("-o", "--out", default="moss-image.png")
             p.add_argument("--negative", default=s.negative)
             p.add_argument("--guidance", type=float, default=s.guidance)
+            p.add_argument("--sampler", choices=("euler", "dpmpp_2m"), default=s.sampler)
+            p.add_argument("--teacache", type=float, default=s.teacache)
+            p.add_argument("--cfg-stop", type=float, default=s.cfg_stop)
         else:
             p.add_argument("prompt_file")
             p.add_argument("--exact", action="store_true", help="also run a float32 transformer reference (slow)")

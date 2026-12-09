@@ -27,17 +27,22 @@ class Settings:
     server_binary: str = ""
     tf_cache: str = "~/.cache/moss-image"
     python: str = "python3"
-    host: str = "127.0.0.1"
+    host: str = "0.0.0.0"
     port: int = 8899
     served_name: str = ""
     lora_dir: str = ""
     lora_cache_mib: int = 4096
+    offload_encoder: bool = True
+    idle_unload_s: int = 300
     api_key_file: str = ""
     width: int = 1024
     height: int = 1024
     steps: int = 50
     seed: int = 42
     guidance: float = 3.0
+    sampler: str = "euler"
+    teacache: float = 0.0
+    cfg_stop: float = 1.0
     negative: str = ""
     device: str = "mps"
 
@@ -131,6 +136,16 @@ class Settings:
         env: dict[str, str] = {"TF_LORA_CACHE_MIB": str(self.lora_cache_mib)}
         if self.lora_dir:
             env["TF_LORA_DIR"] = str(self.path(self.lora_dir))
+        if self.offload_encoder:
+            env["TF_MOSS_OFFLOAD_ENCODER"] = "1"
+        if self.idle_unload_s > 0:
+            env["TF_MOSS_IDLE_UNLOAD_S"] = str(self.idle_unload_s)
+        if self.sampler != "euler":
+            env["TF_MOSS_SAMPLER"] = self.sampler
+        if self.teacache > 0:
+            env["TF_MOSS_TEACACHE"] = str(self.teacache)
+        if self.cfg_stop < 1.0:
+            env["TF_MOSS_CFG_STOP"] = str(self.cfg_stop)
         return env
 
 
@@ -149,5 +164,9 @@ def load(root: Path = ROOT) -> Settings:
             s.base_dir = values["model_dir"]
         env = os.environ.get(f.name.upper())
         if env is not None:
-            setattr(s, f.name, type(getattr(s, f.name))(env))
+            cur = getattr(s, f.name)
+            if isinstance(cur, bool):
+                setattr(s, f.name, env.lower() in ("1", "true", "yes", "on"))
+            else:
+                setattr(s, f.name, type(cur)(env))
     return s

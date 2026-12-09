@@ -9,10 +9,12 @@ tensorfold_src = ""                      # optional local TensorFold clone; empt
 zig = "zig"                              # path to Zig 0.17.0 if not on PATH
 
 [serve]
-host = "127.0.0.1"                       # set "0.0.0.0" for LAN access
+host = "0.0.0.0"                         # bind 0.0.0.0 for LAN access
 port = 8899
 lora_dir = ""                            # optional TF_LORA_DIR
 lora_cache_mib = 4096
+offload_encoder = true                   # on-demand 16 GiB text encoder (-18 GiB resident)
+idle_unload_s = 300                      # auto-unload GPU weights after 5 min idle (0 GiB idle)
 
 [local]
 python = "python3"

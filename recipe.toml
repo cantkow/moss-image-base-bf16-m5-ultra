@@ -16,10 +16,11 @@ sft_dir = "~/models/MOSS-Image-SFT"
 
 [engine]
 # Native Apple Silicon Metal MOSS-Image serve + CLI branch on BobClawblaw/TensorFold:
-# full Qwen3.5 encoder + fused-QKV 5B transformer + Winograd VAE decoder + SSE progress/previews + runtime LoRAs.
+# batched CFG, Metal 4 NAX hybrid GEMM, TG-staged FlashAttention, Winograd VAE decoder,
+# prompt LRU cache, DPM++ 2M, TeaCache, dynamic CFG stop, SSE previews, runtime LoRAs, and idle unload.
 tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
 tensorfold_branch = "feat/moss-image-metal-serve"
-tensorfold_sha = "fdd7cd805bc240a4343787110c9585f98a99601f"
+tensorfold_sha = "5e4b1fcffa6c18d03877001175cfad831210613c"
 tensorfold_src = ""                      # optional local TensorFold checkout; empty clones tensorfold_repo under tf_cache
 zig = "zig"                              # Zig 0.17.0 (.zig-version in the checkout)
 zig_cpu = "native"
@@ -32,19 +33,25 @@ tf_cache = "~/.cache/moss-image"
 python = "python3"
 
 [serve]
-host = "127.0.0.1"
+host = "0.0.0.0"
 port = 8899
 served_name = ""                         # empty defaults to moss-image-base or moss-image-sft
 lora_dir = ""                            # optional TF_LORA_DIR (empty uses <checkpoint>/loras)
 lora_cache_mib = 4096                    # TF_LORA_CACHE_MIB GPU LRU cache cap for runtime LoRAs
+offload_encoder = true                   # TF_MOSS_OFFLOAD_ENCODER: load 16 GiB Qwen3.5 encoder only on prompt cache miss (-18 GiB resident)
+idle_unload_s = 300                      # TF_MOSS_IDLE_UNLOAD_S: unload GPU weights after N idle seconds (0 = always resident)
 api_key_file = ""                        # optional --api-key-file path
 
 [sample]
 # Card defaults: 50 Euler steps, guidance 3.0, negative branch skipping block 22.
+# Fast presets: sampler="dpmpp_2m" steps=28 cfg_stop=0.75 (2.2x, 32 dB PSNR) or teacache=0.15 (5.5x, ~9 s).
 width = 1024
 height = 1024
 steps = 50
 seed = 42
 guidance = 3.0
+sampler = "euler"                        # "euler" or "dpmpp_2m"
+teacache = 0.0                           # 0.0 = off; 0.06-0.15 skips redundant middle transformer blocks
+cfg_stop = 1.0                           # 1.0 = full CFG; 0.75 skips uncond branch on final 25% of steps
 negative = ""
 device = "mps"                           # torch reference device for optional `check` only

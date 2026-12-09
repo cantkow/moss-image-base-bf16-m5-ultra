@@ -17,9 +17,11 @@ class RecipeConfigTests(unittest.TestCase):
         self.assertIn("--port", cmd)
         self.assertIn("--name", cmd)
         self.assertEqual(s.serve_env()["TF_LORA_CACHE_MIB"], str(s.lora_cache_mib))
+        self.assertEqual(s.serve_env()["TF_MOSS_OFFLOAD_ENCODER"], "1")
+        self.assertEqual(s.serve_env()["TF_MOSS_IDLE_UNLOAD_S"], "300")
 
     def test_env_overrides_checkpoint_and_lora_dir(self) -> None:
-        env = {"CHECKPOINT": "base", "PORT": "9900", "LORA_DIR": "/tmp/loras", "LORA_CACHE_MIB": "2048"}
+        env = {"CHECKPOINT": "base", "PORT": "9900", "LORA_DIR": "/tmp/loras", "LORA_CACHE_MIB": "2048", "OFFLOAD_ENCODER": "0", "IDLE_UNLOAD_S": "0"}
         with mock.patch.dict(os.environ, env, clear=True):
             s = load()
         self.assertEqual(s.checkpoint, "base")
