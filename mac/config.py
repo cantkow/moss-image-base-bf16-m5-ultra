@@ -17,7 +17,7 @@ class Settings:
     sft_repo: str = ""
     sft_revision: str = ""
     sft_dir: str = ""
-    tensorfold_repo: str = "https://github.com/BobClawblaw/TensorFold.git"
+    tensorfold_repo: str = "https://github.com/cantkow/TensorFold.git"
     tensorfold_branch: str = "feat/moss-image-metal-serve"
     tensorfold_sha: str = ""
     tensorfold_src: str = ""

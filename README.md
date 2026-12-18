@@ -1,8 +1,8 @@
 # MOSS-Image-Base and -SFT on Apple Silicon (100% Native TensorFold Metal, BF16)
 
-Native Apple Silicon Metal serving and CLI recipe for **[MOSS-Image-Base](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base)** (`85975793`) and **[MOSS-Image-SFT](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT)** (`f972bd4b`), OpenMOSS's 5B flow-matching text-to-image model, running **100% natively in Zig + Metal** (`BobClawblaw/TensorFold` branch `feat/moss-image-metal-serve` @ `5e4b1fcffa`) with **zero Python/PyTorch/diffusers required** for generation or serving.
+Native Apple Silicon Metal serving and CLI recipe for **[MOSS-Image-Base](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base)** (`85975793`) and **[MOSS-Image-SFT](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT)** (`f972bd4b`), OpenMOSS's 5B flow-matching text-to-image model, running **100% natively in Zig + Metal** (`cantkow/TensorFold` branch `feat/moss-image-metal-serve` @ `5e4b1fcffa`) with **zero Python/PyTorch/diffusers required** for generation or serving.
 
-- **Live qualification report:** [MOSS-Image-SFT on Apple M5 Ultra (`recipe-harness`)](https://bobclawblaw.github.io/recipe-harness/target/moss-image-sft-m5/) (`6/6` image checks, byte-exact repeat, byte-exact SSE streaming + live previews, `5/5` API refusals).
+- **Live qualification report:** [MOSS-Image-SFT on Apple M5 Ultra (`recipe-harness`)](https://recipes.c21r.com/target/moss-image-sft-m5/) (`6/6` image checks, byte-exact repeat, byte-exact SSE streaming + live previews, `5/5` API refusals).
 - **Full native Metal pipeline:** Qwen3.5 BF16 prompt encoder (with 16-entry prompt LRU cache and on-demand offload), native scheduler and torch-exact CPU noise, 42-block 5B joint BF16 transformer (batched CFG across all 41 shared blocks, hybrid Metal 4 NAX `matmul2d` + `gemm_nax`, register-Q TG-staged `bfloat4` FlashAttention, fused `gate_add_norm`, vectorized `bfloat4` `mi_qk` and `situ`, GPU-resident latents), native Winograd F(2x2, 3x3) FP32 FLUX.2 VAE decoder (`0.22-0.25 s`, **10x faster** than torch MPS's 2.5 s decoder), and native PNG output.
 - **Fast sampling and caching controls (per request or env default):** 2nd-order FlowMatch `dpmpp_2m` (`21.7-25.1 s`, **1.84x-2.18x faster** at **32.1-33.6 dB PSNR** vs 50-step Euler), TeaCache first-block residual caching (`14.4-14.7 s`, **3.14x-3.28x faster**), dynamic CFG stop (`cfg_stop`), and combined turbo mode (**`8.65 s` CLI / `8.95 s` served**, **5.16x-5.46x faster** for `1024x1024`).
 - **Low-footprint resident HTTP server (`POST /v1/images/generations`):** serves `MOSS-Image-SFT` or `MOSS-Image-Base` on `0.0.0.0:8899` with **3.5 s cold load**, **on-demand text encoder offload (`15.8 GiB` resident vs `33.8 GiB` prior, `-18 GiB`)**, **automatic idle GPU unload (`idle_unload_s = 300`, dropping idle GPU footprint to `0 GiB`)**, OpenAI SSE step progress (`stream: true`), live preview PNG streaming (`preview_interval`), multi-image `n: 1..4`, and runtime per-request unmerged LoRAs (`TF_LORA_DIR`, `TF_LORA_CACHE_MIB`).
@@ -19,7 +19,7 @@ More pictures, with their prompts and seeds, are in the [Base gallery](evidence/
 Needs an **M5 Mac** (the `moss_image` Metal kernels require M5 GPU tensor units), `git`, `hf`, [Zig 0.17.0](https://ziglang.org/download/), Python 3.11+ (stdlib only for the launcher), and ~26 GB of disk per checkpoint.
 
 ```bash
-git clone https://github.com/BobClawblaw/moss-image-base-bf16-m5-ultra.git
+git clone https://github.com/cantkow/moss-image-base-bf16-m5-ultra.git
 cd moss-image-base-bf16-m5-ultra
 
 # Download MOSS-Image-SFT (default) and/or MOSS-Image-Base at pinned revisions
@@ -98,7 +98,7 @@ curl -N http://127.0.0.1:8899/v1/images/generations \
 
 ## Measured Performance (1x Apple M5 Ultra, Engine `5e4b1fcffa`)
 
-Qualified via `recipe-harness` (`moss-image-sft-m5`, plan `images`, run `20261209-091302-images`): [Live GitHub Pages Dashboard](https://bobclawblaw.github.io/recipe-harness/target/moss-image-sft-m5/).
+Qualified via `recipe-harness` (`moss-image-sft-m5`, plan `images`, run `20261209-091302-images`): [Live GitHub Pages Dashboard](https://recipes.c21r.com/target/moss-image-sft-m5/).
 
 | Workload (`MOSS-Image-SFT`, `1024x1024`, guidance `3.0`, seed `42`) | CLI Denoise | Served Wall | Speedup vs Prior (`47.25 s`) | PSNR vs Prior Euler-50 |
 | --- | ---: | ---: | ---: | ---: |
@@ -170,7 +170,7 @@ python3 -m mac check cases/fox.txt --exact
 
 - `OpenMOSS-Team/MOSS-Image-Base`: `85975793d8b3d432f1b6e27f352abaa4c2a4c0d3`
 - `OpenMOSS-Team/MOSS-Image-SFT`: `f972bd4b4b9e3852133cc5da954d87bc32cd8fb9`
-- `BobClawblaw/TensorFold` (`feat/moss-image-metal-serve`, based on upstream `main` `1c63d1eabd`): `fdd7cd805bc240a4343787110c9585f98a99601f`
+- `cantkow/TensorFold` (`feat/moss-image-metal-serve`, based on upstream `main` `1c63d1eabd`): `fdd7cd805bc240a4343787110c9585f98a99601f`
 
 ## License
 

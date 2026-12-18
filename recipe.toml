@@ -15,10 +15,10 @@ sft_revision = "f972bd4b4b9e3852133cc5da954d87bc32cd8fb9"
 sft_dir = "~/models/MOSS-Image-SFT"
 
 [engine]
-# Native Apple Silicon Metal MOSS-Image serve + CLI branch on BobClawblaw/TensorFold:
+# Native Apple Silicon Metal MOSS-Image serve + CLI branch on cantkow/TensorFold:
 # batched CFG, Metal 4 NAX hybrid GEMM, TG-staged FlashAttention, Winograd VAE decoder,
 # prompt LRU cache, DPM++ 2M, TeaCache, dynamic CFG stop, SSE previews, runtime LoRAs, and idle unload.
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "feat/moss-image-metal-serve"
 tensorfold_sha = "5e4b1fcffa6c18d03877001175cfad831210613c"
 tensorfold_src = ""                      # optional local TensorFold checkout; empty clones tensorfold_repo under tf_cache
